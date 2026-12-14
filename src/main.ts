@@ -1,4 +1,5 @@
-import { PUZZLES, check, type Puzzle, type Decoration } from "./puzzles";
+import { check, type Puzzle, type Decoration } from "./puzzles";
+import { PACKS, currentPack, switchPack } from "./packs";
 import { MusicBox } from "./music";
 
 // ---------------------------------------------------------------- state
@@ -13,7 +14,10 @@ interface State {
   finishedAt: number | null;
 }
 
-const STORE = "jvm-xmas-tree-v1";
+const pack = currentPack();
+const PUZZLES = pack.puzzles;
+// Java keeps its original key so existing progress survives the language update.
+const STORE = pack.id === "java" ? "jvm-xmas-tree-v1" : `xmas-tree-v1-${pack.id}`;
 const TOTAL = PUZZLES.length;
 const STAR_ID = TOTAL;
 
@@ -52,24 +56,24 @@ function svg<K extends keyof SVGElementTagNameMap>(
   return el;
 }
 
-/** Tiny Java highlighter, good enough for 6-line snippets. */
-const KEYWORDS =
-  "abstract|boolean|break|byte|case|catch|char|class|default|double|else|enum|false|final|finally|float|for|if|import|int|long|new|null|private|public|record|return|short|static|switch|throw|true|try|var|void|while";
+/** Tiny highlighter, good enough for 6-line snippets. */
 function highlight(code: string): string {
   const re = new RegExp(
-    `(\\/\\/.*$)|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|\\b(${KEYWORDS})\\b|\\b(\\d+(?:\\.\\d+)?)\\b|\\b([A-Z]\\w*)\\b`,
+    `(\\/\\/.*$)|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|\\b(${pack.keywords})\\b|${pack.macros ? "\\b(\\w+!)|" : "()"}\\b(\\d+(?:\\.\\d+)?)\\b|\\b([A-Z]\\w*)\\b`,
     "gm",
   );
   let out = "";
   let last = 0;
   for (const m of code.matchAll(re)) {
     out += esc(code.slice(last, m.index));
-    const cls = m[1] ? "com" : m[2] ? "str" : m[3] ? "kw" : m[4] ? "num" : "type";
+    const cls = m[1] ? "com" : m[2] ? "str" : m[3] ? "kw" : m[4] ? "macro" : m[5] ? "num" : "type";
     out += `<span class="tk-${cls}">${esc(m[0])}</span>`;
     last = m.index! + m[0].length;
   }
   return out + esc(code.slice(last));
 }
+
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 const fmtTime = (ms: number) => {
   const s = Math.max(1, Math.round(ms / 1000));
@@ -78,28 +82,8 @@ const fmtTime = (ms: number) => {
 
 // ---------------------------------------------------------------- funny lines
 
-const WRONG = [
-  'Exception in thread "north-pole" java.lang.WrongAnswerException',
-  "Santa's code review: ❌ Changes requested.",
-  "That compiles in your heart, but not in javac.",
-  "BUILD FAILURE. The elves are filing a Jira ticket.",
-  "Rudolph's nose just turned red. Well, redder.",
-  "java.lang.NoSuchGiftException: try again",
-  "Your answer has been garbage collected. 🗑️",
-  "Even the Grinch is shaking his head. Gently.",
-  "StackOverflowError: too much eggnog. Try again.",
-  "The reindeer voted. It's a no. 🦌",
-];
-const RIGHT = [
-  "BUILD SUCCESS. A decoration lands on the tree!",
-  "Santa approved your PR. 🎅 LGTM!",
-  "Green build! Just like the tree.",
-  "JIT-compiled straight into holiday joy.",
-  "The elves applaud. One of them dropped a cookie. 🍪",
-  "No exceptions thrown, only tinsel.",
-  "Tests pass. Lights on. Hot cocoa deployed. ☕",
-  "Ho ho ho-tspot approved!",
-];
+const WRONG = pack.wrong;
+const RIGHT = pack.right;
 
 // ---------------------------------------------------------------- tree geometry
 
@@ -155,7 +139,7 @@ const BAUBLE: Partial<Record<Decoration, [string, string]>> = {
   "bauble-silver": ["#ffffff", "#8d99ae"],
 };
 const EMOJI: Partial<Record<Decoration, string>> = {
-  candy: "🍬", bell: "🔔", cookie: "🍪", coffee: "☕", sock: "🧦", bow: "🎀",
+  candy: "🍬", bell: "🔔", crab: "🦀", cookie: "🍪", coffee: "☕", sock: "🧦", bow: "🎀",
 };
 
 // ---------------------------------------------------------------- tree rendering
@@ -327,7 +311,7 @@ function intro() {
   if (n === TOTAL) {
     panel.innerHTML = `
       <div class="eyebrow">// tree.isFullyLit() == true</div>
-      <h2>The JVM tree is glowing! 🎄✨</h2>
+      <h2>${cap(pack.treeName)} is glowing! 🎄✨</h2>
       <p class="lead">All 24 puzzles solved. Share the link with your team and see who throws the fewest exceptions.</p>
       <div class="actions"><button class="btn green" id="go">Show the celebration 🎉</button>
       <button class="btn ghost" id="review">Review puzzles</button></div>`;
@@ -338,10 +322,10 @@ function intro() {
   }
   panel.innerHTML = `
     <div class="eyebrow">// 24 tiny Java puzzles</div>
-    <h2>${n ? "Welcome back, elf! 🧝" : "Help! The JVM tree is dark. 🎄"}</h2>
+    <h2>${n ? "Welcome back, elf! 🧝" : `Help! ${cap(pack.treeName)} is dark. 🎄`}</h2>
     <p class="lead">Every puzzle you solve hangs a decoration and switches on more lights.
 Solve all 23, then light the star at the top.</p>
-    <p class="lead">No IDE, no Stack Overflow, no asking ChatGPT. Santa is watching. 👀</p>
+    <p class="lead">No IDE, no Stack Overflow, no asking an AI. Santa is watching. 👀</p>
     <div class="actions"><button class="btn" id="go">${n ? "Continue ▶" : "Start ▶"}</button></div>`;
   $("#go").addEventListener("click", () => open(nextUnsolved()?.id ?? STAR_ID));
   drawTree();
@@ -359,7 +343,7 @@ function open(id: number) {
       <div class="eyebrow">#24 · locked</div>
       <h2>Not so fast! ⭐</h2>
       <p class="lead">The star goes on last. Santa's orders. Hang the other ${left} decoration${left === 1 ? "" : "s"} first.</p>
-      <p><code>IllegalStateException: star.light() called before tree.isDecorated()</code></p>
+      <p><code>${esc(pack.lockedStar)}</code></p>
       <div class="actions"><button class="btn" id="next">Take me to the next puzzle ▶</button></div>`;
     $("#next").addEventListener("click", () => open(nextUnsolved()!.id));
     return;
@@ -499,23 +483,13 @@ function showSolved(p: Puzzle, fresh: boolean, assisted = false) {
 function finale() {
   const assists = Object.values(state.solved).filter((s) => s.assisted).length;
   const time = state.startedAt && state.finishedAt ? fmtTime(state.finishedAt - state.startedAt) : "who's counting";
-  const url = location.href.split("#")[0];
-  const share = `🎄 I lit up the JVM Christmas tree! 24/24 ⭐ · ${state.wrong} exceptions thrown · ${assists} elf assists · ${time}\n${url}`;
+  const url = `${location.origin}${location.pathname}?lang=${pack.id}`;
+  const share = `${pack.shareLine} 24/24 ⭐ · ${state.wrong} exceptions thrown · ${assists} elf assists · ${time}\n${url}`;
   const box = $("#finale");
   box.innerHTML = `
     <div class="box" role="dialog" aria-modal="true" aria-labelledby="fin-title">
-      <h2 id="fin-title">🎄 BUILD SUCCESSFUL 🎄</h2>
-      <pre><span class="info">[INFO]</span> Reactor Summary for christmas-tree ${new Date().getFullYear()}:
-<span class="info">[INFO]</span> decorations ............... <span class="ok">SUCCESS</span> [23/23]
-<span class="info">[INFO]</span> lights .................... <span class="ok">SUCCESS</span> [100%]
-<span class="info">[INFO]</span> star ...................... <span class="ok">SUCCESS</span> [shining]
-<span class="info">[INFO]</span> ------------------------------------------------
-<span class="info">[INFO]</span> Exceptions thrown: ${state.wrong}${state.wrong === 0 ? " (suspiciously perfect 🤨)" : ""}
-<span class="info">[INFO]</span> Elf assists: ${assists}
-<span class="info">[INFO]</span> Total time: ${esc(time)}
-<span class="info">[INFO]</span> Finished at: Christmas, probably
-<span class="info">[INFO]</span> ------------------------------------------------
-Merry Christmas and a bug-free New Year! 🎅</pre>
+      <h2 id="fin-title">${pack.finaleTitle}</h2>
+      <pre>${pack.finale({ wrong: state.wrong, assists, time: esc(time), year: new Date().getFullYear() })}</pre>
       <div class="actions">
         <button class="btn" id="copy">📋 Copy my result</button>
         <button class="btn ghost" id="admire">Admire the tree</button>
@@ -611,6 +585,13 @@ $("#reset").addEventListener("click", () => {
   save();
   location.reload();
 });
+
+document.title = pack.title;
+$("#headline").innerHTML = pack.headline;
+const langSel = $<HTMLSelectElement>("#lang");
+langSel.innerHTML = PACKS.map((p) => `<option value="${p.id}">${esc(p.label)}</option>`).join("");
+langSel.value = pack.id;
+langSel.addEventListener("change", () => switchPack(langSel.value));
 
 buildTree();
 drawTree();

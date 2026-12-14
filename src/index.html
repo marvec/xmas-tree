@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>JVM Christmas Tree · 24 Java puzzles</title>
-    <meta name="description" content="Light up the Christmas tree by solving 24 tiny Java puzzles." />
+    <title>Christmas Tree · 24 tiny code puzzles</title>
+    <meta name="description" content="Light up the Christmas tree by solving 24 tiny Java or Rust puzzles." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
     <link rel="stylesheet" href="./style.css" />
   </head>
@@ -12,10 +12,16 @@
     <canvas id="snow" aria-hidden="true"></canvas>
 
     <header class="top">
-      <h1><span class="brand">public static void</span> christmas<span class="paren">()</span></h1>
-      <button id="music" class="music" type="button" aria-pressed="false" title="Toggle the carols">
+      <h1 id="headline"><span class="brand">public static void</span> christmas<span class="paren">()</span></h1>
+      <div class="controls">
+        <label class="lang">
+          <span class="visually-hidden">Language</span>
+          <select id="lang" aria-label="Puzzle language"><option>☕ Java</option></select>
+        </label>
+        <button id="music" class="music" type="button" aria-pressed="false" title="Toggle the carols">
         <span class="icon">🔇</span><span class="label">Music off</span>
       </button>
+      </div>
     </header>
 
     <main class="layout">
