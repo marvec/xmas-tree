@@ -321,7 +321,7 @@ function intro() {
     return;
   }
   panel.innerHTML = `
-    <div class="eyebrow">// 24 tiny Java puzzles</div>
+    <div class="eyebrow">// 24 tiny ${esc(pack.label.split(" ").slice(1).join(" "))} puzzles</div>
     <h2>${n ? "Welcome back, elf! 🧝" : `Help! ${cap(pack.treeName)} is dark. 🎄`}</h2>
     <p class="lead">Every puzzle you solve hangs a decoration and switches on more lights.
 Solve all 23, then light the star at the top.</p>
