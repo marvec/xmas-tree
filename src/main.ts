@@ -390,7 +390,11 @@ function open(id: number) {
     const inp = $<HTMLInputElement>("#inp");
     const go = () => inp.value.trim() && submit(p, inp.value);
     $("#run").addEventListener("click", go);
-    inp.addEventListener("keydown", (e) => e.key === "Enter" && go());
+    inp.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.repeat) return;
+      e.preventDefault(); // don't let this Enter also press the "Next" button we focus on success
+      go();
+    });
     if (!done) inp.focus({ preventScroll: true });
   }
 
@@ -483,7 +487,8 @@ function showSolved(p: Puzzle, fresh: boolean, assisted = false) {
   const next = nextUnsolved(p.id);
   if (next) {
     const b = addBtn(actions, next.id === STAR_ID ? "Light the star ⭐" : `Next puzzle (#${next.id}) ▶`, "", () => open(next.id));
-    if (fresh) b.focus({ preventScroll: true });
+    // focus after the key that submitted the answer is released, so it can't skip the explanation
+    if (fresh) setTimeout(() => b.focus({ preventScroll: true }), 400);
   } else if (!fresh) {
     addBtn(actions, "Show the celebration 🎉", "green", finale);
   }
