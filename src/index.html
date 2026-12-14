@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JVM Christmas Tree · 24 Java puzzles</title>
+    <meta name="description" content="Light up the Christmas tree by solving 24 tiny Java puzzles." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="snow" aria-hidden="true"></canvas>
+
+    <header class="top">
+      <h1><span class="brand">public static void</span> christmas<span class="paren">()</span></h1>
+      <button id="music" class="music" type="button" aria-pressed="false" title="Toggle the carols">
+        <span class="icon">🔇</span><span class="label">Music off</span>
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="tree-wrap" aria-label="Christmas tree">
+        <svg id="tree" viewBox="0 0 400 540" role="img" aria-label="A Christmas tree waiting for decorations"></svg>
+        <div class="progress">
+          <div class="bar"><div id="bar-fill"></div></div>
+          <p id="progress-text">0 / 24 decorations · lights 0%</p>
+        </div>
+      </section>
+
+      <section class="panel" id="panel" aria-live="polite"></section>
+    </main>
+
+    <footer class="foot">
+      Click a numbered hook on the tree, or just press <kbd>Next</kbd>. Progress is saved in your browser.
+      <br />Music: melodies of public-domain carols, played by a tiny Web Audio synth.
+      <button id="reset" class="link" type="button">Reset tree</button>
+    </footer>
+
+    <div id="finale" class="finale" hidden></div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

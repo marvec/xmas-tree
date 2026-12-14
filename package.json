@@ -1,0 +1,17 @@
+{
+  "name": "java-xmas-tree",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Light up the Christmas tree by solving 24 tiny Java puzzles.",
+  "scripts": {
+    "dev": "bun --hot ./src/index.html",
+    "build": "bun run build.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.6.0"
+  }
+}
