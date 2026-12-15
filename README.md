@@ -47,6 +47,17 @@ choice or a free input with a tolerant validator (whitespace and the trailing `;
 2. Register it in `src/packs/index.ts`. It shows up in the dropdown and at `?lang=<id>`.
 3. Add accepted and rejected answers to `src/packs/<lang>.cases.ts` (the tests require it), then run `bun test`.
 
+### Link preview
+
+Shared links show `public/og.jpg` (1200×630), referenced by the Open Graph and Twitter tags in
+`src/index.html`. The image is rendered from `og/card.html`:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+  --window-size=1200,630 --screenshot=og.png "file://$PWD/og/card.html"
+sips -s format jpeg -s formatOptions 85 og.png --out public/og.jpg && rm og.png
+```
+
 ## Deploy
 
 Every push to `main` runs `.github/workflows/deploy.yml`: type-check, test, build with Bun, and

@@ -1,6 +1,6 @@
 // Builds one self-contained dist/index.html (JS + CSS inlined), so it works
 // from any GitHub Pages sub-path without fiddling with publicPath.
-import { rmSync } from "node:fs";
+import { cpSync, rmSync } from "node:fs";
 
 rmSync("dist", { recursive: true, force: true });
 
@@ -19,4 +19,6 @@ if (!result.success) {
 }
 
 await Bun.write("dist/.nojekyll", "");
+// Static files served as-is, e.g. the link-preview image og.jpg.
+cpSync("public", "dist", { recursive: true });
 for (const out of result.outputs) console.log("🎁 Built:", out.path);
