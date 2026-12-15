@@ -4,20 +4,20 @@ A small Christmas game for developers. The tree is dark. Solve **24 tiny code pu
 (predict the output, or write a one-liner) to hang decorations, switch on the lights and,
 finally, light the star.
 
-**Play:** https://marvec.github.io/java-xmas-tree/ · pick a language in the dropdown
+**Play:** https://marvec.github.io/xmas-tree/ · pick a language in the dropdown
 
 | Language | Link | Flavour |
 |---|---|---|
-| ☕ Java | [`?lang=java`](https://marvec.github.io/java-xmas-tree/?lang=java) | Integer cache, `finally`, `Set.of`, Maven-style finale |
-| 🟣 Kotlin | [`?lang=kotlin`](https://marvec.github.io/java-xmas-tree/?lang=kotlin) | null safety, data classes, `when`, ranges, Gradle-style finale |
-| 🟨 JavaScript | [`?lang=javascript`](https://marvec.github.io/java-xmas-tree/?lang=javascript) | coercion, `typeof null`, `map(parseInt)`, event loop, npm-style finale |
-| 🔷 TypeScript | [`?lang=typescript`](https://marvec.github.io/java-xmas-tree/?lang=typescript) | narrowing, `never`, `satisfies`, `as const`, tsc-style finale |
-| 🐍 Python | [`?lang=python`](https://marvec.github.io/java-xmas-tree/?lang=python) | mutable defaults, `round(2.5)`, late-binding lambdas, pytest-style finale |
-| 🦀 Rust | [`?lang=rust`](https://marvec.github.io/java-xmas-tree/?lang=rust) | moves, borrows, `wrapping_add`, `as` casts, Cargo-style finale |
-| 🔧 C | [`?lang=c`](https://marvec.github.io/java-xmas-tree/?lang=c) | array decay, unsigned comparisons, undefined behaviour, make-style finale |
-| ➕ C++ | [`?lang=cpp`](https://marvec.github.io/java-xmas-tree/?lang=cpp) | most vexing parse, moves, RAII, `vector<bool>`, CMake-style finale |
-| 🎯 Dart | [`?lang=dart`](https://marvec.github.io/java-xmas-tree/?lang=dart) | `~/`, const canonicalisation, cascades, records, Flutter-style finale |
-| 🐘 PHP | [`?lang=php`](https://marvec.github.io/java-xmas-tree/?lang=php) | PHP 8 comparisons, `match`, foreach by reference, Composer-style finale |
+| ☕ Java | [`?lang=java`](https://marvec.github.io/xmas-tree/?lang=java) | Integer cache, `finally`, `Set.of`, Maven-style finale |
+| 🟣 Kotlin | [`?lang=kotlin`](https://marvec.github.io/xmas-tree/?lang=kotlin) | null safety, data classes, `when`, ranges, Gradle-style finale |
+| 🟨 JavaScript | [`?lang=javascript`](https://marvec.github.io/xmas-tree/?lang=javascript) | coercion, `typeof null`, `map(parseInt)`, event loop, npm-style finale |
+| 🔷 TypeScript | [`?lang=typescript`](https://marvec.github.io/xmas-tree/?lang=typescript) | narrowing, `never`, `satisfies`, `as const`, tsc-style finale |
+| 🐍 Python | [`?lang=python`](https://marvec.github.io/xmas-tree/?lang=python) | mutable defaults, `round(2.5)`, late-binding lambdas, pytest-style finale |
+| 🦀 Rust | [`?lang=rust`](https://marvec.github.io/xmas-tree/?lang=rust) | moves, borrows, `wrapping_add`, `as` casts, Cargo-style finale |
+| 🔧 C | [`?lang=c`](https://marvec.github.io/xmas-tree/?lang=c) | array decay, unsigned comparisons, undefined behaviour, make-style finale |
+| ➕ C++ | [`?lang=cpp`](https://marvec.github.io/xmas-tree/?lang=cpp) | most vexing parse, moves, RAII, `vector<bool>`, CMake-style finale |
+| 🎯 Dart | [`?lang=dart`](https://marvec.github.io/xmas-tree/?lang=dart) | `~/`, const canonicalisation, cascades, records, Flutter-style finale |
+| 🐘 PHP | [`?lang=php`](https://marvec.github.io/xmas-tree/?lang=php) | PHP 8 comparisons, `match`, foreach by reference, Composer-style finale |
 
 - 23 decorations plus the star, per language; each language keeps its own progress
 - Funny feedback, hints after a wrong answer, and an "Ask the elves" escape hatch
