@@ -43,59 +43,14 @@ describe("normalize", () => {
   });
 });
 
-const cases: Record<string, [number, string, boolean][]> = {
-  java: [
-    [4, ' "Ho".repeat( 3 ); ', true],
-    [4, '"HoHoHo"', false],
-    [8, "record Elf(String name, int age) { }", true],
-    [8, "public record Elf(String n,int a){}", true],
-    [8, "class Elf {}", false],
-    [9, "nullClaus", true],
-    [9, "NullPointerException", false],
-    [13, "s -> s.isEmpty()", true],
-    [13, "(x) -> x.length() == 0", true],
-    [13, "s -> t.isEmpty()", false],
-    [18, ".orElse", true],
-    [19, " -56 ", true],
-    [22, "for (var g : gifts) {", true],
-    [22, "for (final String g: gifts)", true],
-    [22, "for (int i = 0; i < gifts.size(); i++)", false],
-    [24, "System.out.println(“Merry Christmas!”);", true],
-    [24, 'IO.println("Merry Christmas")', true],
-    [24, 'System.out.println("Happy Easter")', false],
-  ],
-  rust: [
-    [4, '"Ho".repeat(3)', true],
-    [7, "10", true],
-    [7, "0", false],
-    [8, "struct Elf { name: String, age: u32 }", true],
-    [8, "pub struct Elf { pub name: String, pub age: u32, }", true],
-    [8, "struct Elf(String, u32);", false],
-    [9, "-3", true],
-    [9, "-4", false],
-    [10, "coal", true],
-    [11, "parse", true],
-    [11, ".parse::<u32>()", true],
-    [11, "into", false],
-    [13, "filter", true],
-    [13, "map", false],
-    [18, "vec![1, 2, 3]", true],
-    [18, "vec! [ 1,2,3 ]", true],
-    [18, "Vec::from([1, 2, 3])", false],
-    [19, "44", true],
-    [22, "for gift in &gifts {", true],
-    [22, "for g in gifts.iter()", true],
-    [22, "for gift in gifts", true],
-    [22, "gifts.iter().for_each(|g| {})", false],
-    [24, 'println!("Merry Christmas");', true],
-    [24, 'println!("Merry Christmas!")', true],
-    [24, 'println("Merry Christmas")', false],
-  ],
-};
+const cases: Record<string, [number, string, boolean][]> = Object.fromEntries(
+  await Promise.all(PACKS.map(async (p) => [p.id, (await import(`./packs/${p.id}.cases.ts`)).cases])),
+);
 
 for (const [packId, list] of Object.entries(cases)) {
   const pack = PACKS.find((p) => p.id === packId)!;
   describe(`${packId}: tolerant answers`, () => {
+    test("has cases", () => expect(list.length).toBeGreaterThan(5));
     for (const [id, answer, ok] of list)
       test(`#${id}: ${JSON.stringify(answer)} → ${ok}`, () =>
         expect(check(pack.puzzles.find((p) => p.id === id)! as InputPuzzle, answer)).toBe(ok));

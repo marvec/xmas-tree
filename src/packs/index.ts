@@ -1,9 +1,17 @@
 import type { Pack } from "../puzzles";
+import { c } from "./c";
+import { cpp } from "./cpp";
+import { dart } from "./dart";
 import { java } from "./java";
+import { javascript } from "./javascript";
+import { kotlin } from "./kotlin";
+import { php } from "./php";
+import { python } from "./python";
 import { rust } from "./rust";
+import { typescript } from "./typescript";
 
 /** Add a new language: write src/packs/<lang>.ts and list it here. */
-export const PACKS: Pack[] = [java, rust];
+export const PACKS: Pack[] = [java, kotlin, javascript, typescript, python, rust, c, cpp, dart, php];
 
 const PREF = "xmas-tree-lang";
 

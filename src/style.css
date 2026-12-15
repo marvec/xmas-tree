@@ -69,7 +69,9 @@ body {
 .panel code { overflow-wrap: anywhere; }
 @media (max-width: 520px) {
   .music .label { display: none; }
-  .top h1 .brand { display: block; font-size: .8em; }
+  .top { flex-wrap: wrap; row-gap: .6rem; }
+  .top h1 { font-size: 1.05rem; flex: 1 1 100%; }
+  .controls { margin-left: auto; }
 }
 
 .tree-wrap { position: sticky; top: 1rem; }

@@ -59,7 +59,7 @@ function svg<K extends keyof SVGElementTagNameMap>(
 /** Tiny highlighter, good enough for 6-line snippets. */
 function highlight(code: string): string {
   const re = new RegExp(
-    `(\\/\\/.*$)|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|\\b(${pack.keywords})\\b|${pack.macros ? "\\b(\\w+!)|" : "()"}\\b(\\d+(?:\\.\\d+)?)\\b|\\b([A-Z]\\w*)\\b`,
+    `(${pack.comment ?? "\\/\\/.*$"})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|\\b(${pack.keywords})\\b|${pack.macros ? "\\b(\\w+!)|" : "()"}\\b(\\d+(?:\\.\\d+)?)\\b|\\b([A-Z]\\w*)\\b`,
     "gm",
   );
   let out = "";
@@ -139,7 +139,7 @@ const BAUBLE: Partial<Record<Decoration, [string, string]>> = {
   "bauble-silver": ["#ffffff", "#8d99ae"],
 };
 const EMOJI: Partial<Record<Decoration, string>> = {
-  candy: "🍬", bell: "🔔", crab: "🦀", cookie: "🍪", coffee: "☕", sock: "🧦", bow: "🎀",
+  candy: "🍬", bell: "🔔", crab: "🦀", snake: "🐍", elephant: "🐘", bird: "🐦", cookie: "🍪", coffee: "☕", sock: "🧦", bow: "🎀",
 };
 
 // ---------------------------------------------------------------- tree rendering

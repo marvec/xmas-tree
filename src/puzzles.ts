@@ -8,6 +8,9 @@ export type Decoration =
   | "cookie"
   | "coffee"
   | "crab"
+  | "snake"
+  | "elephant"
+  | "bird"
   | "sock"
   | "bow"
   | "star";
@@ -18,7 +21,7 @@ interface Base {
   decoration: Decoration;
   /** The question, plain text. */
   question: string;
-  /** Optional Java snippet shown in a code block. */
+  /** Optional code snippet shown in a code block. */
   code?: string;
   hint: string;
   /** Shown after a correct answer (or when the elves help). */
@@ -75,6 +78,8 @@ export interface Pack {
   keywords: string;
   /** Highlight `name!` as macros (Rust). */
   macros?: boolean;
+  /** Line-comment regex source, default `//…`. Python uses `#.*$`. */
+  comment?: string;
   wrong: string[];
   right: string[];
   lockedStar: string;

@@ -1,0 +1,21 @@
+/** [puzzle id, typed answer, accepted?] for the tolerant-answer tests. */
+export const cases: [number, string, boolean][] = [
+  [4, ' "Ho".repeat( 3 ); ', true],
+  [4, '"HoHoHo"', false],
+  [8, "record Elf(String name, int age) { }", true],
+  [8, "public record Elf(String n,int a){}", true],
+  [8, "class Elf {}", false],
+  [9, "nullClaus", true],
+  [9, "NullPointerException", false],
+  [13, "s -> s.isEmpty()", true],
+  [13, "(x) -> x.length() == 0", true],
+  [13, "s -> t.isEmpty()", false],
+  [18, ".orElse", true],
+  [19, " -56 ", true],
+  [22, "for (var g : gifts) {", true],
+  [22, "for (final String g: gifts)", true],
+  [22, "for (int i = 0; i < gifts.size(); i++)", false],
+  [24, "System.out.println(“Merry Christmas!”);", true],
+  [24, 'IO.println("Merry Christmas")', true],
+  [24, 'System.out.println("Happy Easter")', false],
+];

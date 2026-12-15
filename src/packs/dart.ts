@@ -1,0 +1,402 @@
+import { type Pack, type Puzzle } from "../puzzles";
+
+/** Accepts output typed bare or wrapped in matching single/double quotes. */
+const said = (text: string) => (n: string) => n === text || n === `'${text}'` || n === `"${text}"`;
+
+const puzzles: Puzzle[] = [
+  {
+    id: 1,
+    title: "Tilde Cookies",
+    decoration: "bauble-red",
+    kind: "input",
+    question: "25 cookies, 7 reindeer, no crumbs allowed. What does this print?",
+    code: `print(25 ~/ 7);`,
+    placeholder: "a number",
+    solution: "3",
+    accepts: (n) => n === "3",
+    hint: "~/ is Dart's integer division operator.",
+    explanation: "~/ divides and truncates to an int: 25 ~/ 7 = 3. The four leftover cookies go to Santa.",
+  },
+  {
+    id: 2,
+    title: "Slash Means Double",
+    decoration: "candy",
+    kind: "choice",
+    question: "Java devs, careful. What does this print?",
+    code: `print(7 / 2);`,
+    choices: ["3", "3.5", "3.0", "Compilation error"],
+    correct: 1,
+    hint: "In Dart, / always returns a double, even for two ints.",
+    explanation: "int / int is a double in Dart: 3.5. For integer division use ~/.",
+  },
+  {
+    id: 3,
+    title: "Twin Stockings",
+    decoration: "bauble-gold",
+    kind: "choice",
+    question: "What does this print?",
+    code: `print([1] == [1]);`,
+    choices: ["true", "false", "Compilation error", "It throws"],
+    correct: 1,
+    hint: "List doesn't override ==.",
+    explanation:
+      "Two list literals are two different objects, and List's == is identity. Use listEquals (Flutter) or ListEquality (package:collection) to compare contents.",
+  },
+  {
+    id: 4,
+    title: "Const Twins",
+    decoration: "bird",
+    kind: "choice",
+    question: "And now?",
+    code: `print(const [1] == const [1]);`,
+    choices: ["true", "false", "Compilation error", "It throws"],
+    correct: 0,
+    hint: "Equal const values are canonicalized: there is only one of each.",
+    explanation:
+      "const lists with the same contents are canonicalized into a single instance, so identity holds: true. Dash approves of const. 🐦",
+  },
+  {
+    id: 5,
+    title: "First Come, First Gifted",
+    decoration: "bell",
+    kind: "input",
+    question: "What does this print?",
+    code: `String? gift;
+gift ??= 'socks';
+gift ??= 'PS5';
+print(gift);`,
+    placeholder: "output",
+    solution: "socks",
+    accepts: said("socks"),
+    hint: "??= assigns only when the variable is null.",
+    explanation: "The first ??= assigns 'socks'. The second sees a non-null value and does nothing. Sorry, no PS5.",
+  },
+  {
+    id: 6,
+    title: "Cascade of Gifts",
+    decoration: "bow",
+    kind: "choice",
+    question: "What does this print?",
+    code: `final sack = <String>[]
+  ..add('socks')
+  ..add('coal');
+print(sack.length);`,
+    choices: ["0", "1", "2", "Compilation error: add returns void"],
+    correct: 2,
+    hint: "The cascade .. calls a method and returns the original object, not the method's result.",
+    explanation: "Each ..add works on the same list and the whole expression evaluates to the list itself. Two gifts.",
+  },
+  {
+    id: 7,
+    title: "Name Tag",
+    decoration: "cookie",
+    kind: "input",
+    question: "final name = 'Rudolph'; Write a string literal that evaluates to Hello, Rudolph! by using interpolation.",
+    placeholder: "'…'",
+    solution: "'Hello, $name!'",
+    accepts: (_n, raw) => /^(['"])Hello, \$(name|\{ ?name ?\})!\1$/.test(raw.trim().replace(/[“”]/g, '"').replace(/[‘’]/g, "'")),
+    hint: "A dollar sign before a name inserts its value. Single or double quotes both work.",
+    explanation: "'Hello, $name!' gives Hello, Rudolph!. For expressions use braces: '${name.length} letters'.",
+  },
+  {
+    id: 8,
+    title: "Not Constant Enough",
+    decoration: "bauble-blue",
+    kind: "choice",
+    question: "Which line does NOT compile?",
+    choices: [
+      "final now = DateTime.now();",
+      "const now = DateTime.now();",
+      "const days = 24;",
+      "final gifts = ['socks'];",
+    ],
+    correct: 1,
+    hint: "final is set once at runtime. const must be known at compile time.",
+    explanation: "DateTime.now() is only known at runtime, so it can't be const. final is fine: assigned once, whenever that happens.",
+  },
+  {
+    id: 9,
+    title: "Final, Not Frozen",
+    decoration: "coffee",
+    kind: "choice",
+    question: "What does this print?",
+    code: `final gifts = ['socks'];
+gifts.add('PS5');
+print(gifts);`,
+    choices: ["[socks, PS5]", "[socks]", "Compilation error: gifts is final", "It throws UnsupportedError"],
+    correct: 0,
+    hint: "final protects the variable, not the object it points to.",
+    explanation: "final means gifts can't be reassigned, but the list itself is mutable. Same story as Java's final.",
+  },
+  {
+    id: 10,
+    title: "Frozen Solid",
+    decoration: "bauble-silver",
+    kind: "choice",
+    question: "And with const?",
+    code: `const gifts = ['socks'];
+gifts.add('PS5');`,
+    choices: ["gifts becomes [socks, PS5]", "Nothing happens", "It throws UnsupportedError at runtime", "It prints a warning and continues"],
+    correct: 2,
+    hint: "A const list is deeply immutable. Its static type is still just List<String>.",
+    explanation: "Unsupported operation: Cannot add to an unmodifiable list. The type system can't tell, so it blows up at runtime.",
+  },
+  {
+    id: 11,
+    title: "Sound Null Safety",
+    decoration: "sock",
+    kind: "choice",
+    question: "What happens?",
+    code: `String gift = null;`,
+    choices: ["gift is null", "gift is ''", "It throws at runtime", "Compilation error"],
+    correct: 3,
+    hint: "Is there a question mark on the type?",
+    explanation: "A value of type 'Null' can't be assigned to a variable of type 'String'. Only String? can hold null. Sound null safety since Dart 2.12.",
+  },
+  {
+    id: 12,
+    title: "Late for Christmas",
+    decoration: "candy",
+    kind: "choice",
+    question: "What happens?",
+    code: `class Tree {
+  late String star;
+}
+
+void main() => print(Tree().star);`,
+    choices: ["Prints null", "Prints an empty line", "LateInitializationError at runtime", "Compilation error"],
+    correct: 2,
+    hint: "late promises the value will be there before you read it. Promises can be broken.",
+    explanation: "Reading a late field before it's assigned throws LateInitializationError: Field 'star' has not been initialized.",
+  },
+  {
+    id: 13,
+    title: "Laugh Operator",
+    decoration: "bell",
+    kind: "input",
+    question: "What does this print?",
+    code: `print('Ho' * 3);`,
+    placeholder: "output",
+    solution: "HoHoHo",
+    accepts: said("HoHoHo"),
+    hint: "String overloads the * operator.",
+    explanation: "String's operator * repeats the string: 'Ho' * 3 is HoHoHo. Python devs feel right at home.",
+  },
+  {
+    id: 14,
+    title: "Collection If",
+    decoration: "bauble-red",
+    kind: "choice",
+    question: "What does this print?",
+    code: `var naughty = false;
+var gifts = [
+  'socks',
+  if (!naughty) 'PS5',
+  if (naughty) 'coal',
+];
+print(gifts);`,
+    choices: ["[socks, PS5]", "[socks, PS5, null]", "[socks, coal]", "Compilation error"],
+    correct: 0,
+    hint: "An if inside a list literal adds the element only when the condition is true.",
+    explanation: "Collection if includes 'PS5' and skips 'coal' entirely. No nulls, no ternaries. Flutter build methods love this.",
+  },
+  {
+    id: 15,
+    title: "Spread the Joy",
+    decoration: "bird",
+    kind: "input",
+    question: "What does this print?",
+    code: `var stocking = ['candy', 'orange'];
+var sack = ['PS5', ...stocking, 'coal'];
+print(sack.length);`,
+    placeholder: "a number",
+    solution: "4",
+    accepts: (n) => n === "4",
+    hint: "... unpacks the elements, it doesn't nest the list.",
+    explanation: "The spread operator inserts candy and orange individually: PS5, candy, orange, coal. Four items.",
+  },
+  {
+    id: 16,
+    title: "Null-Aware Fallback",
+    decoration: "cookie",
+    kind: "choice",
+    question: "What does this print?",
+    code: `String? gift;
+print(gift?.length ?? 0);`,
+    choices: ["null", "0", "It throws", "Compilation error"],
+    correct: 1,
+    hint: "?. short-circuits to null, ?? supplies the default.",
+    explanation: "gift?.length is null, and ?? replaces null with 0.",
+  },
+  {
+    id: 17,
+    title: "Named Delivery",
+    decoration: "bauble-gold",
+    kind: "choice",
+    question: "What does this print?",
+    code: `void deliver({required String gift, int qty = 1}) =>
+    print('$qty x $gift');
+
+deliver(gift: 'cookies');`,
+    choices: ["1 x cookies", "null x cookies", "0 x cookies", "Compilation error"],
+    correct: 0,
+    hint: "Named parameters live in {}. This one has a default.",
+    explanation: "gift is required, qty falls back to its default 1. Prints 1 x cookies.",
+  },
+  {
+    id: 18,
+    title: "Unwrapping Records",
+    decoration: "bow",
+    kind: "input",
+    question: "Dart 3. What does this print?",
+    code: `var (gift, qty) = ('cookies', 12);
+print('$qty $gift');`,
+    placeholder: "output",
+    solution: "12 cookies",
+    accepts: said("12 cookies"),
+    hint: "('cookies', 12) is a record, and the left side is a pattern.",
+    explanation: "A record bundles values without a class, and the pattern destructures it: gift = 'cookies', qty = 12.",
+  },
+  {
+    id: 19,
+    title: "Switch Expression",
+    decoration: "bauble-blue",
+    kind: "choice",
+    question: "Dart 3. What does this print?",
+    code: `var day = 24;
+var msg = switch (day) {
+  < 24 => 'waiting',
+  24 => 'Christmas Eve',
+  _ => 'presents!',
+};
+print(msg);`,
+    choices: ["waiting", "Christmas Eve", "presents!", "Compilation error"],
+    correct: 1,
+    hint: "< 24 is a relational pattern. Cases are checked top to bottom.",
+    explanation: "24 isn't < 24, so the constant pattern 24 matches. _ keeps the switch expression exhaustive.",
+  },
+  {
+    id: 20,
+    title: "var Is Not dynamic",
+    decoration: "coffee",
+    kind: "choice",
+    question: "What happens?",
+    code: `var elves = 5;
+elves = 'six';`,
+    choices: ["elves becomes 'six'", "elves stays 5", "It throws at runtime", "Compilation error"],
+    correct: 3,
+    hint: "var infers the type from the initializer, and the type sticks.",
+    explanation: "var elves is inferred as int, so assigning a String doesn't compile. Only dynamic lets anything in.",
+  },
+  {
+    id: 21,
+    title: "Reindeer Event Loop",
+    decoration: "bird",
+    kind: "choice",
+    question: "In what order are the lines printed?",
+    code: `void main() {
+  print('santa');
+  Future(() => print('reindeer'));
+  print('elves');
+}`,
+    choices: ["santa, reindeer, elves", "santa, elves, reindeer", "reindeer, santa, elves", "santa, elves (reindeer never runs)"],
+    correct: 1,
+    hint: "Future(...) schedules its work on the event loop, after the current code finishes.",
+    explanation:
+      "The Future's callback runs in a later event-loop turn, after main's synchronous code. Dash and her reindeer are single-threaded. 🐦",
+  },
+  {
+    id: 22,
+    title: "Waiting for Santa",
+    decoration: "bauble-silver",
+    kind: "input",
+    question: "Inside an async function, fill in the keyword that waits for the Future:\nfinal gift = ___ fetchGift();",
+    placeholder: "keyword",
+    solution: "await",
+    accepts: (n) => n === "await",
+    hint: "Same word as in JavaScript and C#.",
+    explanation: "await pauses the async function until the Future completes, then hands you the value. No callbacks needed.",
+  },
+  {
+    id: 23,
+    title: "String Equality",
+    decoration: "sock",
+    kind: "choice",
+    question: "Java devs, relax. What does this print?",
+    code: `var a = 'elf';
+var b = 'e' + 'lf';
+print(a == b);`,
+    choices: ["true", "false", "It depends on string interning", "Compilation error"],
+    correct: 0,
+    hint: "String overrides == to compare contents.",
+    explanation: "String's == compares the characters, so no equals() needed. Use identical(a, b) for identity.",
+  },
+  {
+    id: 24,
+    title: "Light the Star",
+    decoration: "star",
+    kind: "input",
+    question: 'The grand finale. Write one Dart statement that prints "Merry Christmas" to the console.',
+    placeholder: "print…",
+    solution: "print('Merry Christmas');",
+    accepts: (n) => /^print\((['"])Merry Christmas[!.]?\1\)$/i.test(n),
+    hint: "It's the shortest print function in town.",
+    explanation: "print('Merry Christmas'); Hot reload complete, the star is lit! ⭐🐦",
+  },
+];
+
+const dim = (s: string) => `<span class="info">${s}</span>`;
+const ok = (s: string) => `<span class="ok">${s}</span>`;
+
+export const dart: Pack = {
+  id: "dart",
+  label: "🎯 Dart",
+  title: "Hot-Reload Christmas Tree · 24 Dart puzzles",
+  headline: `<span class="brand">Future&lt;Joy&gt;</span> christmas<span class="paren">()</span> <span class="brand">async</span>`,
+  treeName: "the widget tree",
+  keywords:
+    "abstract|as|async|await|break|case|class|const|continue|default|do|dynamic|else|enum|extends|false|final|for|if|import|in|is|late|mixin|new|null|required|return|sealed|switch|this|throw|true|try|var|void|while|with|yield",
+  wrong: [
+    "Error: A value of type 'WrongAnswer' can't be assigned to a variable of type 'Answer'.",
+    "Null check operator used on a null value. That value was your answer.",
+    "LateInitializationError: Field 'answer' has not been initialized.",
+    "A RenderFlex overflowed by 24 pixels on the wrong side.",
+    "Hot reload didn't fix it. Try a hot restart of your brain.",
+    "Dash is shaking her head. 🐦",
+    "Bad state: No element. Like your answer.",
+    "flutter doctor: [✗] Answer (1 issue found)",
+    "Unhandled exception: FormatException: Invalid Christmas spirit",
+    "setState(() => tryAgain());",
+  ],
+  right: [
+    "Hot reload complete. A decoration appears! 🔥",
+    "Dash approves. 🐦",
+    "Soundly null-safe and festive.",
+    "Widget rebuilt with extra sparkle.",
+    "const-ant joy, canonicalized.",
+    "Future completed with value: correct.",
+    "0 issues found. Analyzer is happy.",
+    "Frame rendered in 16ms. Smooth as snow.",
+  ],
+  finaleTitle: "🎄 flutter run: Tree built 🐦",
+  lockedStar: "Bad state: Cannot light the star while the widget tree is still building.",
+  finale: ({ wrong, assists, time, year }) =>
+    [
+      `${dim("$ dart test")}`,
+      `00:01 +23: decorations ${ok("✓")}`,
+      `00:01 +24: lights and star ${ok("✓")}`,
+      `00:02 +24: ${ok("All tests passed!")}`,
+      "",
+      `${dim("$ flutter build web --release")}`,
+      `Compiling lib/christmas_tree_${year}.dart for the Web... ${ok("Done")} in ${time}`,
+      `${ok("✓")} Built build/web`,
+      "",
+      `Exceptions caught: ${wrong}${wrong === 0 ? " (suspiciously perfect 🤨)" : ""}`,
+      `Elf assists: ${assists}`,
+      dim("info: The value of the local variable 'coal' isn't used. (unused_local_variable)"),
+      "",
+      "Merry Christmas and a hot-reloaded New Year! 🐦🎅",
+    ].join("\n"),
+  shareLine: "🎯 I lit up the Dart widget tree!",
+  puzzles,
+};
